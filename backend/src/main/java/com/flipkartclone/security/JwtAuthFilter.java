@@ -24,7 +24,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         this.jwtUtil = jwtUtil;
         this.userDetailsService = userDetailsService;
     }
+    String path = request.getServletPath();
+    String method = request.getMethod();
 
+// Let public endpoints pass without token
+if (path.equals("/api/auth/login") || path.equals("/api/auth/register")
+        || (method.equals("GET") && (path.startsWith("/api/products") || path.startsWith("/api/categories")))) {
+        filterChain.doFilter(request, response);
+        return;
+    }
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
